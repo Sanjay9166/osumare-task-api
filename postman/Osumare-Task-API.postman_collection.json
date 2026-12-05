@@ -1,0 +1,81 @@
+{
+  "info": {
+    "_postman_id": "9c28546e-96e1-4cd6-9093-4e0e1b8d2b60",
+    "name": "Osumare Task API",
+    "description": "Manual CRUD and bonus-feature tests for the Osumare in-memory Task Management API. Start the API before running these requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "taskId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "1. Create task",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Task created with 201', function () { pm.response.to.have.status(201); });",
+            "const body = pm.response.json();",
+            "if (body.data && body.data.id) { pm.collectionVariables.set('taskId', body.data.id); }"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Complete backend assignment\",\n  \"description\": \"Build and test the Osumare task API\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/tasks"
+      }
+    },
+    {
+      "name": "2. Get all tasks",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks?page=1&limit=10&sortBy=createdAt&order=desc" }
+    },
+    {
+      "name": "3. Get task by ID",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks/{{taskId}}" }
+    },
+    {
+      "name": "4. Update task",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Backend assignment completed\",\n  \"description\": \"CRUD API and documentation are ready\",\n  \"completed\": true\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/tasks/{{taskId}}"
+      }
+    },
+    {
+      "name": "5. Filter completed tasks",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks?completed=true" }
+    },
+    {
+      "name": "6. Search tasks",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks?search=backend" }
+    },
+    {
+      "name": "7. Delete task",
+      "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/tasks/{{taskId}}" }
+    },
+    {
+      "name": "8. Confirm deleted task returns 404",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Deleted task is not found', function () { pm.response.to.have.status(404); });"] } }],
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/tasks/{{taskId}}" }
+    },
+    {
+      "name": "Validation example – missing description (expects 400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Missing description\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{baseUrl}}/tasks"
+      }
+    }
+  ]
+}
