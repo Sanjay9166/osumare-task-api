@@ -1,0 +1,23 @@
+{
+  "name": "osumare-task-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "In-memory Task Management REST API built with Node.js and Express for the Osumare backend assignment.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test tests/tasks.test.js",
+    "test:watch": "node --test --watch"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "helmet": "^8.1.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.4"
+  }
+}
